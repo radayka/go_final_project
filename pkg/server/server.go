@@ -4,6 +4,8 @@ import (
 	"log"
 	"net/http"
 	"os"
+
+	"github.com/radayka/go_final_project/pkg/api"
 )
 
 const defaultPort = "7540"
@@ -17,6 +19,8 @@ func Run() error {
 	}
 
 	mux := http.NewServeMux()
+
+	api.Init(mux)
 
 	mux.Handle("/", http.FileServer(http.Dir(webDir)))
 
