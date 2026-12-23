@@ -1,18 +1,26 @@
+# IDE
 .idea/
 .vscode/
 
-scheduler.db
-scheduler.db-shm
-scheduler.db-wal
-scheduler.db-journal
-
-go_final_project
-*.exe
-*.log
-coverage.out
-.env
-
+# SQLite
 *.db
 *.db-shm
 *.db-wal
 *.db-journal
+
+# Build
+scheduler
+go_final_project
+*.exe
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs and coverage
+*.log
+coverage.out
+
+# Docker data
+data/
