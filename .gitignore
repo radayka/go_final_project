@@ -11,3 +11,8 @@ go_final_project
 *.log
 coverage.out
 .env
+
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
