@@ -164,6 +164,53 @@ func UpdateTask(task *Task) error {
 	return nil
 }
 
+func DeleteTask(id string) error {
+	query := `
+		DELETE FROM scheduler
+		WHERE id = ?
+	`
+
+	result, err := db.Exec(query, id)
+	if err != nil {
+		return err
+	}
+
+	count, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if count == 0 {
+		return ErrTaskNotFound
+	}
+
+	return nil
+}
+
+func UpdateDate(next string, id string) error {
+	query := `
+		UPDATE scheduler
+		SET date = ?
+		WHERE id = ?
+	`
+
+	result, err := db.Exec(query, next, id)
+	if err != nil {
+		return err
+	}
+
+	count, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if count == 0 {
+		return ErrTaskNotFound
+	}
+
+	return nil
+}
+
 func escapeLike(value string) string {
 	replacer := strings.NewReplacer(
 		`\`, `\\`,

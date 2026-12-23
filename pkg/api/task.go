@@ -13,8 +13,11 @@ func taskHandler(w http.ResponseWriter, r *http.Request) {
 	case http.MethodPut:
 		editTaskHandler(w, r)
 
+	case http.MethodDelete:
+		deleteTaskHandler(w, r)
+
 	default:
-		w.Header().Set("Allow", "GET, POST, PUT")
+		w.Header().Set("Allow", "GET, POST, PUT, DELETE")
 		w.WriteHeader(http.StatusMethodNotAllowed)
 	}
 }
