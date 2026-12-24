@@ -1,33 +1,41 @@
 name: Go
 
-on: [push]
+on: [push, pull_request]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        go-version: [1.24.x]
-  
+
     steps:
-    - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
-    - name: Setup Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: '1.24.x'
-        
-    - name: Display Go version
-      run: go version
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
 
-    - name: Install dependencies
-      run: go mod tidy
+      - name: Display Go version
+        run: go version
 
-    - name: Run local server
-      run: |
-        CGO_ENABLED=0 GOOS=linux go run main.go &
-        sleep 100
-        go test -run ^TestApp$ ./tests
-        
-        
+      - name: Install dependencies
+        run: go mod download
+
+      - name: Check code
+        run: go vet ./...
+
+      - name: Build application
+        run: CGO_ENABLED=0 go build -o scheduler .
+
+      - name: Run server and tests
+        run: |
+          ./scheduler &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          curl --retry 30 --retry-connrefused \
+            --retry-delay 1 --fail \
+            http://localhost:7540/ \
+            --output /dev/null
+
+          go test -run '^TestApp$' ./tests -v
