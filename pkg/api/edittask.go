@@ -14,17 +14,17 @@ func getTaskHandler(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
 
 	if err := validateID(id); err != nil {
-		writeError(w, err.Error())
+		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	task, err := db.GetTask(id)
 	if err != nil {
-		writeError(w, err.Error())
+		writeDBError(w, err)
 		return
 	}
 
-	writeJSON(w, task)
+	writeJSON(w, task, http.StatusOK)
 }
 
 func editTaskHandler(w http.ResponseWriter, r *http.Request) {
@@ -33,31 +33,39 @@ func editTaskHandler(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
 
 	if err := decoder.Decode(&task); err != nil {
-		writeError(w, "Некорректный JSON: "+err.Error())
+		writeError(
+			w,
+			"Некорректный JSON",
+			http.StatusBadRequest,
+		)
 		return
 	}
 
 	if err := decoder.Decode(new(any)); err != io.EOF {
-		writeError(w, "Запрос должен содержать один JSON-объект")
+		writeError(
+			w,
+			"Запрос должен содержать один JSON-объект",
+			http.StatusBadRequest,
+		)
 		return
 	}
 
 	if err := validateID(task.ID); err != nil {
-		writeError(w, err.Error())
+		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	if err := validateTask(&task); err != nil {
-		writeError(w, err.Error())
+		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	if err := db.UpdateTask(&task); err != nil {
-		writeError(w, err.Error())
+		writeDBError(w, err)
 		return
 	}
 
-	writeJSON(w, struct{}{})
+	writeJSON(w, struct{}{}, http.StatusOK)
 }
 
 func validateID(id string) error {

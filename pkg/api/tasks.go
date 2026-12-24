@@ -16,11 +16,18 @@ type TasksResp struct {
 func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", http.MethodGet)
-		w.WriteHeader(http.StatusMethodNotAllowed)
+
+		writeError(
+			w,
+			"Метод не поддерживается",
+			http.StatusMethodNotAllowed,
+		)
 		return
 	}
 
-	search := strings.TrimSpace(r.URL.Query().Get("search"))
+	search := strings.TrimSpace(
+		r.URL.Query().Get("search"),
+	)
 
 	var tasks []*db.Task
 	var err error
@@ -32,11 +39,13 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err != nil {
-		writeError(w, "Ошибка получения задач: "+err.Error())
+		writeDBError(w, err)
 		return
 	}
 
-	writeJSON(w, TasksResp{
-		Tasks: tasks,
-	})
+	writeJSON(
+		w,
+		TasksResp{Tasks: tasks},
+		http.StatusOK,
+	)
 }

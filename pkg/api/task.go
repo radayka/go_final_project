@@ -18,6 +18,11 @@ func taskHandler(w http.ResponseWriter, r *http.Request) {
 
 	default:
 		w.Header().Set("Allow", "GET, POST, PUT, DELETE")
-		w.WriteHeader(http.StatusMethodNotAllowed)
+
+		writeError(
+			w,
+			"Метод не поддерживается",
+			http.StatusMethodNotAllowed,
+		)
 	}
 }

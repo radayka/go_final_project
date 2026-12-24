@@ -18,29 +18,41 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
 
 	if err := decoder.Decode(&task); err != nil {
-		writeError(w, "Некорректный JSON: "+err.Error())
+		writeError(
+			w,
+			"Некорректный JSON",
+			http.StatusBadRequest,
+		)
 		return
 	}
 
 	if err := decoder.Decode(new(any)); err != io.EOF {
-		writeError(w, "Запрос должен содержать один JSON-объект")
+		writeError(
+			w,
+			"Запрос должен содержать один JSON-объект",
+			http.StatusBadRequest,
+		)
 		return
 	}
 
 	if err := validateTask(&task); err != nil {
-		writeError(w, err.Error())
+		writeError(
+			w,
+			err.Error(),
+			http.StatusBadRequest,
+		)
 		return
 	}
 
 	id, err := db.AddTask(&task)
 	if err != nil {
-		writeError(w, "Ошибка добавления задачи: "+err.Error())
+		writeDBError(w, err)
 		return
 	}
 
 	writeJSON(w, map[string]string{
 		"id": strconv.FormatInt(id, 10),
-	})
+	}, http.StatusOK)
 }
 
 func validateTask(task *db.Task) error {
@@ -60,7 +72,7 @@ func checkDate(task *db.Task) error {
 
 	date, err := time.Parse(DateFormat, task.Date)
 	if err != nil {
-		return fmt.Errorf("некорректный формат даты: %w", err)
+		return fmt.Errorf("некорректный формат даты")
 	}
 
 	var next string

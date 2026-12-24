@@ -91,12 +91,11 @@ func auth(next http.HandlerFunc) http.HandlerFunc {
 		if err != nil ||
 			!validateToken(cookie.Value, password) {
 
-			http.Error(
+			writeError(
 				w,
-				"Authentication required",
+				"Требуется аутентификация",
 				http.StatusUnauthorized,
 			)
-
 			return
 		}
 

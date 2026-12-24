@@ -10,43 +10,49 @@ import (
 func doneTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
-		w.WriteHeader(http.StatusMethodNotAllowed)
+
+		writeError(
+			w,
+			"Метод не поддерживается",
+			http.StatusMethodNotAllowed,
+		)
 		return
 	}
 
 	id := r.URL.Query().Get("id")
 
 	if err := validateID(id); err != nil {
-		writeError(w, err.Error())
+		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	task, err := db.GetTask(id)
 	if err != nil {
-		writeError(w, err.Error())
+		writeDBError(w, err)
 		return
 	}
 
 	if task.Repeat == "" {
 		err = db.DeleteTask(id)
 	} else {
-		var next string
-
-		next, err = NextDate(
+		next, nextErr := NextDate(
 			time.Now(),
 			task.Date,
 			task.Repeat,
 		)
 
-		if err == nil {
-			err = db.UpdateDate(next, id)
+		if nextErr != nil {
+			writeInternalError(w, nextErr)
+			return
 		}
+
+		err = db.UpdateDate(next, id)
 	}
 
 	if err != nil {
-		writeError(w, err.Error())
+		writeDBError(w, err)
 		return
 	}
 
-	writeJSON(w, struct{}{})
+	writeJSON(w, struct{}{}, http.StatusOK)
 }
